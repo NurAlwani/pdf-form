@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Form → Auto PDF</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #151a2b;
+      --text: #e7ecf6;
+      --muted: #a9b3c9;
+      --accent: #6ea8fe;
+      --success: #5bd3a1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% -10%, #1a2140, #0b1020);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      overflow: hidden;
+    }
+    header {
+      padding: 28px 24px 0 24px;
+    }
+    h1 {
+      font-size: clamp(22px, 2.6vw, 32px);
+      margin: 0 0 8px 0;
+      letter-spacing: 0.2px;
+    }
+    p.lead {
+      color: var(--muted);
+      margin: 0 0 16px 0;
+    }
+    .strip {
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--success), #ffe08a);
+    }
+    .content {
+      padding: 20px 24px 28px 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .panel h2 {
+      font-size: 16px;
+      margin: 0 0 8px 0;
+      color: #dce5ff;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    iframe {
+      width: 100%;
+      height: 78vh;
+      border: 0;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn {
+      appearance: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .hidden { display: none !important; }
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 18px 6px 28px 6px;
+    }
+    .note { font-size: 12px; color: var(--muted); }
+    .kbd {
+      display: inline-block; padding: 0 6px; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; background: rgba(255,255,255,0.06); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <h1>Fill the form → see the PDF instantly</h1>
+        <p class="lead">After you submit, the PDF will automatically appear below. Host this file on GitHub Pages.</p>
+      </header>
+      <div class="strip"></div>
+      <div class="content">
+        <div class="grid">
+          <section id="formWrap" class="panel">
+            <h2>1) Google Form</h2>
+            <p class="hint">
+              This page embeds your Google Form. Paste your form's <span class="kbd">viewform?embedded=true</span> URL below in the code.
+            </p>
+            <!-- 🔧 Replace FORM_EMBED_URL with your Google Form embed URL (Send → <> → copy link) -->
+            <iframe id="formFrame"
+                    src="FORM_EMBED_URL"
+                    title="Google Form (embedded)"
+                    allow="clipboard-write *">
+            </iframe>
+            <div class="actions">
+              <button class="btn" id="forceShow">Show PDF (debug)</button>
+              <button class="btn" id="reloadForm">Reload Form</button>
+            </div>
+            <p class="note">Tip: If your form requires sign-in or limits to 1 response, users must be logged into Google in this browser.</p>
+          </section>
+
+          <section id="pdfWrap" class="panel hidden">
+            <h2>2) Your PDF</h2>
+            <p class="hint">This preview uses the Drive <span class="kbd">/preview</span> URL. Use the button to open in a new tab or download.</p>
+            <!-- 👇 This URL is built from your Drive file ID -->
+            <iframe id="pdfFrame"
+                    src="https://drive.google.com/file/d/1hXKlcPSExhh95eZNpwZv3TjCafS_ar2r/preview"
+                    title="Auto-shown PDF">
+            </iframe>
+            <div class="actions">
+              <a class="btn" id="openNew" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1hXKlcPSExhh95eZNpwZv3TjCafS_ar2r/view">Open in new tab</a>
+              <a class="btn" id="downloadPdf" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=1hXKlcPSExhh95eZNpwZv3TjCafS_ar2r">Download PDF</a>
+              <button class="btn" id="backToForm">Submit again</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Works by counting the form iframe loads. First load = form. Second load = thank-you page → show PDF.
+    </footer>
+  </div>
+
+  <script>
+    // ====== CONFIG: paste your Google Form EMBED URL here as a string (must end with viewform?embedded=true) ======
+    // Example shape: "https://docs.google.com/forms/d/e/ABCD123XYZ/viewform?embedded=true"
+    const FORM_EMBED_URL = "PASTE_YOUR_GOOGLE_FORM_EMBED_URL_HERE";
+
+    // Inject on boot
+    const formFrame = document.getElementById("formFrame");
+    if (FORM_EMBED_URL && FORM_EMBED_URL.includes("viewform?embedded=true")) {
+      formFrame.src = FORM_EMBED_URL;
+    }
+
+    const formWrap = document.getElementById("formWrap");
+    const pdfWrap  = document.getElementById("pdfWrap");
+    const forceShowBtn = document.getElementById("forceShow");
+    const reloadBtn    = document.getElementById("reloadForm");
+    const backBtn      = document.getElementById("backToForm");
+
+    let loadCount = 0;
+    let pdfShown  = false;
+
+    // Detect initial load (form) and second load (thank-you after submit)
+    formFrame.addEventListener("load", () => {
+      loadCount += 1;
+      // console.log("Form iframe load #", loadCount);
+      if (loadCount >= 2 && !pdfShown) {
+        showPdf();
+      }
+    });
+
+    function showPdf() {
+      pdfShown = true;
+      formWrap.classList.add("hidden");
+      pdfWrap.classList.remove("hidden");
+      // Smoothly scroll to the PDF
+      pdfWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Buttons
+    forceShowBtn.addEventListener("click", showPdf);
+    reloadBtn.addEventListener("click", () => {
+      loadCount = 0;
+      pdfShown = false;
+      formFrame.src = FORM_EMBED_URL; // reload
+      if (pdfWrap) pdfWrap.classList.add("hidden");
+      if (formWrap) formWrap.classList.remove("hidden");
+    });
+    backBtn.addEventListener("click", () => {
+      loadCount = 0;
+      pdfShown = false;
+      formFrame.src = FORM_EMBED_URL;
+      pdfWrap.classList.add("hidden");
+      formWrap.classList.remove("hidden");
+      formWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  </script>
+</body>
+</html>
